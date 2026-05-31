@@ -1,0 +1,623 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SAFE — Building Design & Development</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Outfit:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --ink:#0c0f0a;
+  --forest:#1c3a22;
+  --moss:#2e5c36;
+  --sage:#4a8c55;
+  --fern:#6ab876;
+  --mist:#c8e6cc;
+  --paper:#f5f8f4;
+  --white:#ffffff;
+  --cream:#fafcf9;
+  --text-dim:rgba(255,255,255,0.5);
+  --text-bright:#ffffff;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Outfit',sans-serif;background:var(--ink);color:var(--white);overflow-x:hidden;cursor:none}
+
+/* CUSTOM CURSOR */
+.cursor{width:8px;height:8px;background:var(--fern);border-radius:50%;position:fixed;pointer-events:none;z-index:9999;transition:transform 0.1s;mix-blend-mode:difference}
+.cursor-ring{width:36px;height:36px;border:1px solid rgba(106,184,118,0.5);border-radius:50%;position:fixed;pointer-events:none;z-index:9998;transition:all 0.15s ease;mix-blend-mode:difference}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:500;padding:0 3rem;height:72px;display:flex;align-items:center;justify-content:space-between;mix-blend-mode:normal}
+nav::after{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,rgba(12,15,10,0.95),transparent);pointer-events:none}
+.nav-inner{display:flex;align-items:center;justify-content:space-between;width:100%;position:relative;z-index:2}
+.nav-logo{display:flex;align-items:center;gap:14px;text-decoration:none}
+.nav-logo-svg{width:44px;height:44px}
+.nav-wordmark{display:flex;flex-direction:column}
+.nav-wordmark .nw1{font-family:'Playfair Display',serif;font-size:20px;font-weight:900;letter-spacing:4px;color:#fff;line-height:1}
+.nav-wordmark .nw2{font-size:9px;font-weight:300;letter-spacing:3px;color:var(--fern);text-transform:uppercase;margin-top:2px}
+.nav-links{display:flex;gap:0;align-items:center}
+.nav-links a{color:rgba(255,255,255,0.6);text-decoration:none;font-size:12px;font-weight:400;letter-spacing:1.5px;text-transform:uppercase;padding:8px 20px;transition:color 0.3s;position:relative}
+.nav-links a::after{content:'';position:absolute;bottom:4px;left:20px;right:20px;height:1px;background:var(--fern);transform:scaleX(0);transition:transform 0.3s;transform-origin:left}
+.nav-links a:hover{color:#fff}
+.nav-links a:hover::after{transform:scaleX(1)}
+.nav-cta-btn{background:transparent;color:var(--fern);border:1px solid var(--fern);padding:8px 22px;font-size:11px;font-weight:500;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:all 0.3s;font-family:'Outfit',sans-serif;margin-left:16px}
+.nav-cta-btn:hover{background:var(--fern);color:var(--ink)}
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;background:none;border:none;padding:6px;z-index:600}
+.hamburger span{width:22px;height:1.5px;background:rgba(255,255,255,0.8);display:block;transition:all 0.3s}
+
+/* HERO */
+.hero{min-height:100vh;display:grid;grid-template-columns:1fr 1fr;position:relative;overflow:hidden}
+.hero-left{display:flex;flex-direction:column;justify-content:flex-end;padding:8rem 4rem 5rem;position:relative;z-index:2;background:var(--ink)}
+.hero-right{position:relative;overflow:hidden;background:var(--forest)}
+.hero-right-inner{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.hero-building-scene{width:100%;height:100%}
+.hero-eyebrow{display:flex;align-items:center;gap:12px;margin-bottom:2.5rem}
+.hero-eyebrow-line{width:40px;height:1px;background:var(--fern)}
+.hero-eyebrow-text{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--fern);font-family:'DM Mono',monospace}
+.hero h1{font-family:'Playfair Display',serif;font-size:clamp(3rem,5vw,5rem);font-weight:900;line-height:1.0;margin-bottom:2.5rem;letter-spacing:-1px}
+.hero h1 em{font-style:italic;color:var(--fern)}
+.hero-sub{font-size:14px;font-weight:300;color:rgba(255,255,255,0.55);line-height:1.9;max-width:360px;margin-bottom:3.5rem;letter-spacing:0.3px}
+.hero-actions{display:flex;align-items:center;gap:24px}
+.btn-primary{background:var(--fern);color:var(--ink);border:none;padding:16px 36px;font-size:11px;font-weight:500;letter-spacing:2.5px;text-transform:uppercase;cursor:pointer;font-family:'Outfit',sans-serif;transition:all 0.3s;position:relative;overflow:hidden}
+.btn-primary::before{content:'';position:absolute;inset:0;background:var(--sage);transform:translateX(-101%);transition:transform 0.4s ease}
+.btn-primary:hover::before{transform:translateX(0)}
+.btn-primary span{position:relative;z-index:1}
+.btn-secondary{color:rgba(255,255,255,0.6);font-size:11px;letter-spacing:2px;text-transform:uppercase;text-decoration:none;display:flex;align-items:center;gap:10px;transition:color 0.3s;font-family:'Outfit',sans-serif;background:none;border:none;cursor:pointer}
+.btn-secondary::after{content:'→';transition:transform 0.3s}
+.btn-secondary:hover{color:#fff}
+.btn-secondary:hover::after{transform:translateX(4px)}
+.hero-scroll{position:absolute;bottom:2.5rem;left:4rem;display:flex;align-items:center;gap:10px;z-index:3}
+.hero-scroll-line{width:1px;height:40px;background:rgba(255,255,255,0.2);position:relative;overflow:hidden}
+.hero-scroll-line::after{content:'';position:absolute;top:-100%;left:0;right:0;height:100%;background:var(--fern);animation:scrollDown 2s ease infinite}
+@keyframes scrollDown{0%{top:-100%}100%{top:100%}}
+.hero-scroll-text{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,0.3);font-family:'DM Mono',monospace;writing-mode:vertical-rl}
+
+/* STATS */
+.stats-strip{background:var(--forest);display:grid;grid-template-columns:repeat(4,1fr)}
+.stat-block{padding:2.5rem 2rem;border-right:1px solid rgba(255,255,255,0.07);position:relative;overflow:hidden}
+.stat-block:last-child{border-right:none}
+.stat-block::before{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--fern);transform:scaleX(0);transform-origin:left;transition:transform 0.4s}
+.stat-block:hover::before{transform:scaleX(1)}
+.stat-num{font-family:'Playfair Display',serif;font-size:3rem;font-weight:700;color:var(--white);line-height:1;margin-bottom:6px}
+.stat-num span{font-size:1.5rem;color:var(--fern)}
+.stat-label{font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:rgba(255,255,255,0.4);font-family:'DM Mono',monospace}
+
+/* SECTION COMMONS */
+.sec{padding:7rem 4rem}
+.sec-label{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--fern);margin-bottom:1.5rem;display:flex;align-items:center;gap:14px}
+.sec-label::before{content:'';width:30px;height:1px;background:var(--fern)}
+.sec-h2{font-family:'Playfair Display',serif;font-size:clamp(2rem,3.5vw,3.2rem);font-weight:700;line-height:1.15;letter-spacing:-0.5px}
+.sec-p{font-size:14px;font-weight:300;color:rgba(255,255,255,0.5);line-height:1.9;max-width:500px;margin-top:1.25rem}
+
+/* PHILOSOPHY */
+.philosophy{background:var(--ink);display:grid;grid-template-columns:1fr 1fr;gap:0}
+.philosophy-left{padding:7rem 4rem;border-right:1px solid rgba(255,255,255,0.06)}
+.philosophy-right{padding:7rem 4rem;display:flex;flex-direction:column;justify-content:space-between}
+.philosophy-quote{font-family:'Playfair Display',serif;font-size:1.5rem;font-style:italic;font-weight:400;color:rgba(255,255,255,0.35);line-height:1.7;border-left:2px solid var(--fern);padding-left:1.5rem;margin-top:2.5rem}
+.phi-cards{display:flex;flex-direction:column;gap:1px}
+.phi-card{padding:1.5rem 1.5rem;background:var(--forest);border:1px solid rgba(255,255,255,0.05);display:flex;align-items:flex-start;gap:1.25rem;transition:background 0.3s;cursor:default}
+.phi-card:hover{background:#24472c}
+.phi-card-num{font-family:'DM Mono',monospace;font-size:11px;color:var(--fern);min-width:28px;margin-top:2px}
+.phi-card-title{font-size:14px;font-weight:500;margin-bottom:5px}
+.phi-card-desc{font-size:12px;color:rgba(255,255,255,0.45);line-height:1.7}
+
+/* SERVICES */
+.services{background:var(--paper);color:var(--ink)}
+.services .sec-label{color:var(--moss)}
+.services .sec-label::before{background:var(--moss)}
+.services .sec-h2{color:var(--ink)}
+.services .sec-p{color:rgba(28,58,34,0.55)}
+.services-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;margin-top:4rem;background:rgba(0,0,0,0.08)}
+.svc{background:var(--paper);padding:2.5rem 2rem;position:relative;overflow:hidden;transition:background 0.3s;cursor:default}
+.svc:hover{background:#edf4ee}
+.svc-accent{position:absolute;top:0;left:0;right:0;height:2px;background:transparent;transition:background 0.3s}
+.svc:hover .svc-accent{background:var(--sage)}
+.svc-icon{width:44px;height:44px;border:1px solid rgba(46,92,54,0.2);display:flex;align-items:center;justify-content:center;margin-bottom:1.75rem}
+.svc-icon svg{width:20px;height:20px;stroke:var(--moss);fill:none;stroke-width:1.5}
+.svc-num{font-family:'DM Mono',monospace;font-size:10px;color:var(--sage);letter-spacing:2px;margin-bottom:0.75rem}
+.svc-title{font-size:15px;font-weight:500;color:var(--ink);margin-bottom:0.75rem;line-height:1.3}
+.svc-desc{font-size:12px;color:rgba(28,58,34,0.55);line-height:1.8}
+
+/* ENGINEERS */
+.engineers{background:var(--ink)}
+.eng-intro{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:4rem;flex-wrap:wrap;gap:1.5rem}
+.eng-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:rgba(255,255,255,0.05)}
+.eng{background:var(--ink);padding:2rem 1.5rem;cursor:pointer;transition:background 0.3s;position:relative;overflow:hidden}
+.eng:hover{background:var(--forest)}
+.eng-avatar{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:18px;font-weight:700;color:#fff;margin-bottom:1.25rem;border:1px solid rgba(255,255,255,0.1)}
+.eng-name{font-size:14px;font-weight:500;margin-bottom:4px;color:#fff}
+.eng-role{font-size:11px;color:var(--fern);letter-spacing:0.5px;margin-bottom:0.85rem;font-family:'DM Mono',monospace}
+.eng-exp{font-size:11px;color:rgba(255,255,255,0.3);margin-bottom:1rem}
+.eng-arrow{position:absolute;bottom:1.5rem;right:1.5rem;width:28px;height:28px;border:1px solid rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:center;font-size:14px;color:rgba(255,255,255,0.3);transition:all 0.3s}
+.eng:hover .eng-arrow{border-color:var(--fern);color:var(--fern)}
+
+/* PROJECTS */
+.projects{background:var(--forest)}
+.proj-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;margin-top:4rem;background:rgba(0,0,0,0.15)}
+.proj{background:var(--forest);overflow:hidden;cursor:pointer;transition:background 0.3s;position:relative}
+.proj:hover{background:#24472c}
+.proj-vis{height:160px;display:flex;align-items:center;justify-content:center;background:var(--moss);position:relative;overflow:hidden}
+.proj-vis svg{opacity:0.4;transition:opacity 0.3s}
+.proj:hover .proj-vis svg{opacity:0.7}
+.proj-status{position:absolute;top:12px;left:12px;font-size:9px;letter-spacing:2px;text-transform:uppercase;font-family:'DM Mono',monospace;padding:4px 10px;background:rgba(12,15,10,0.7);color:var(--fern)}
+.proj-body{padding:1.5rem}
+.proj-title{font-size:15px;font-weight:500;margin-bottom:5px;color:#fff}
+.proj-meta{font-size:11px;color:rgba(255,255,255,0.35);font-family:'DM Mono',monospace;letter-spacing:0.5px;margin-bottom:0.75rem}
+.proj-desc{font-size:12px;color:rgba(255,255,255,0.45);line-height:1.7}
+
+/* CTA */
+.cta-section{background:var(--ink);display:grid;grid-template-columns:1fr 1fr;min-height:480px}
+.cta-left{padding:6rem 4rem;display:flex;flex-direction:column;justify-content:center;border-right:1px solid rgba(255,255,255,0.05)}
+.cta-tagline{font-family:'Playfair Display',serif;font-size:clamp(2rem,3vw,3rem);font-weight:700;line-height:1.2;margin-bottom:2rem}
+.cta-tagline em{font-style:italic;color:var(--fern)}
+.cta-contacts{display:flex;flex-direction:column;gap:12px;margin-top:3rem}
+.cta-contact{display:flex;align-items:center;gap:12px;font-size:13px;color:rgba(255,255,255,0.45);transition:color 0.2s}
+.cta-contact:hover{color:rgba(255,255,255,0.8)}
+.cta-contact-dot{width:6px;height:6px;border-radius:50%;background:var(--fern);flex-shrink:0}
+.cta-right{padding:5rem 4rem;display:flex;flex-direction:column;justify-content:center}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.form-field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.form-field label{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,0.35);font-family:'DM Mono',monospace}
+.form-field input,.form-field select,.form-field textarea{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);color:#fff;padding:12px 14px;font-size:13px;font-family:'Outfit',sans-serif;outline:none;transition:border 0.2s;appearance:none;border-radius:0}
+.form-field input:focus,.form-field select:focus,.form-field textarea:focus{border-color:var(--fern);background:rgba(255,255,255,0.06)}
+.form-field select option{background:var(--ink);color:#fff}
+.form-field textarea{height:90px;resize:none}
+.form-submit{background:var(--fern);color:var(--ink);border:none;padding:14px 28px;font-size:11px;font-weight:500;letter-spacing:2.5px;text-transform:uppercase;cursor:pointer;font-family:'Outfit',sans-serif;transition:all 0.3s;width:100%;margin-top:4px}
+.form-submit:hover{background:var(--sage);color:#fff}
+.form-success{display:none;background:rgba(106,184,118,0.1);border:1px solid rgba(106,184,118,0.3);color:var(--fern);padding:12px;font-size:12px;text-align:center;margin-top:8px;letter-spacing:1px}
+
+/* FOOTER */
+footer{background:#070a06;padding:4rem;display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:3rem;border-top:1px solid rgba(255,255,255,0.04)}
+.ft-logo .fw1{font-family:'Playfair Display',serif;font-size:22px;font-weight:900;letter-spacing:4px;color:#fff}
+.ft-logo .fw2{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--fern);display:block;margin-top:4px}
+.ft-desc{font-size:12px;color:rgba(255,255,255,0.3);line-height:1.8;margin-top:1.25rem;max-width:220px}
+.ft-col h4{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--fern);margin-bottom:1.25rem;font-family:'DM Mono',monospace}
+.ft-col a{display:block;font-size:12px;color:rgba(255,255,255,0.35);text-decoration:none;padding:5px 0;transition:color 0.2s}
+.ft-col a:hover{color:rgba(255,255,255,0.8)}
+.ft-bottom{background:#040605;padding:1.25rem 4rem;display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(255,255,255,0.03)}
+.ft-bottom p{font-size:11px;color:rgba(255,255,255,0.2);font-family:'DM Mono',monospace;letter-spacing:0.5px}
+
+/* MODAL */
+.modal-backdrop{display:none;position:fixed;inset:0;background:rgba(7,10,6,0.92);z-index:800;align-items:center;justify-content:center;padding:2rem}
+.modal-backdrop.open{display:flex}
+.modal{background:var(--forest);width:520px;max-width:94vw;max-height:88vh;overflow-y:auto;position:relative;border:1px solid rgba(255,255,255,0.07)}
+.modal-top{padding:2.5rem 2rem 2rem;display:flex;align-items:center;gap:1.5rem;border-bottom:1px solid rgba(255,255,255,0.07)}
+.modal-av{width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:#fff;flex-shrink:0}
+.modal-hd-name{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;color:#fff}
+.modal-hd-role{font-size:11px;color:var(--fern);letter-spacing:1px;font-family:'DM Mono',monospace;margin-top:3px}
+.modal-close{position:absolute;top:16px;right:16px;background:rgba(255,255,255,0.06);border:none;width:32px;height:32px;color:rgba(255,255,255,0.5);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.2s}
+.modal-close:hover{background:rgba(255,255,255,0.1);color:#fff}
+.modal-body{padding:2rem}
+.modal-bio{font-size:13px;color:rgba(255,255,255,0.55);line-height:1.8;margin-bottom:1.5rem}
+.modal-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:1.5rem}
+.mstat{background:rgba(0,0,0,0.2);padding:1rem;text-align:center}
+.mstat-n{font-family:'Playfair Display',serif;font-size:1.75rem;font-weight:700;color:#fff}
+.mstat-l{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,0.35);font-family:'DM Mono',monospace;margin-top:3px}
+.modal-tags-title{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--fern);font-family:'DM Mono',monospace;margin-bottom:10px}
+.modal-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:1.5rem}
+.mtag{font-size:10px;padding:4px 12px;border:1px solid rgba(106,184,118,0.25);color:var(--fern);letter-spacing:0.5px}
+.modal-articles-title{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--fern);font-family:'DM Mono',monospace;margin-bottom:10px}
+.modal-article{padding:0.85rem 1rem;background:rgba(0,0,0,0.15);margin-bottom:6px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:background 0.2s}
+.modal-article:hover{background:rgba(0,0,0,0.25)}
+.modal-article-dot{width:4px;height:4px;border-radius:50%;background:var(--fern);flex-shrink:0}
+.modal-article span{font-size:12px;color:rgba(255,255,255,0.6)}
+
+/* MOBILE */
+.mobile-drawer{display:none;position:fixed;inset:0;background:var(--ink);z-index:550;flex-direction:column;padding:5rem 2rem 2rem;gap:4px}
+.mobile-drawer.open{display:flex}
+.mobile-drawer a{font-family:'Playfair Display',serif;font-size:2rem;font-weight:700;color:rgba(255,255,255,0.6);text-decoration:none;padding:0.5rem 0;border-bottom:1px solid rgba(255,255,255,0.05);transition:color 0.2s}
+.mobile-drawer a:hover{color:#fff}
+.mobile-drawer .md-cta{color:var(--fern);margin-top:1rem}
+.mobile-close{position:absolute;top:1.5rem;right:1.5rem;background:none;border:none;color:rgba(255,255,255,0.5);font-size:24px;cursor:pointer}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  nav{padding:0 1.5rem}
+  .nav-links{display:none}
+  .nav-cta-btn{display:none}
+  .hamburger{display:flex}
+  .hero{grid-template-columns:1fr;min-height:auto}
+  .hero-right{height:300px}
+  .hero-left{padding:6rem 1.5rem 3rem}
+  .hero-scroll{left:1.5rem}
+  .stats-strip{grid-template-columns:1fr 1fr}
+  .stat-block{border-bottom:1px solid rgba(255,255,255,0.07)}
+  .sec{padding:4rem 1.5rem}
+  .philosophy{grid-template-columns:1fr}
+  .philosophy-left{padding:4rem 1.5rem;border-right:none;border-bottom:1px solid rgba(255,255,255,0.06)}
+  .philosophy-right{padding:3rem 1.5rem}
+  .services-grid{grid-template-columns:1fr}
+  .eng-grid{grid-template-columns:1fr 1fr}
+  .proj-grid{grid-template-columns:1fr}
+  .cta-section{grid-template-columns:1fr}
+  .cta-left{padding:4rem 1.5rem;border-right:none;border-bottom:1px solid rgba(255,255,255,0.05)}
+  .cta-right{padding:3rem 1.5rem}
+  .form-row{grid-template-columns:1fr}
+  footer{grid-template-columns:1fr 1fr;gap:2rem;padding:3rem 1.5rem}
+  .ft-logo{grid-column:1/-1}
+  .ft-bottom{padding:1rem 1.5rem;flex-direction:column;gap:6px;text-align:center}
+  .modal{width:96vw}
+}
+@media(max-width:480px){
+  .eng-grid{grid-template-columns:1fr}
+  .hero h1{font-size:2.4rem}
+  .btn-primary,.btn-secondary{width:100%;justify-content:center}
+  .hero-actions{flex-direction:column;align-items:flex-start}
+}
+
+/* ENTRANCE ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+.hero-eyebrow{animation:fadeUp 0.8s 0.2s both ease-out}
+.hero h1{animation:fadeUp 0.8s 0.4s both ease-out}
+.hero-sub{animation:fadeUp 0.8s 0.6s both ease-out}
+.hero-actions{animation:fadeUp 0.8s 0.8s both ease-out}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <a class="nav-logo" href="#">
+      <svg class="nav-logo-svg" viewBox="0 0 44 44" fill="none">
+        <rect x="6" y="16" width="11" height="24" fill="#4a8c55"/>
+        <rect x="8" y="19" width="3" height="3" fill="#1c3a22"/>
+        <rect x="13" y="19" width="3" height="3" fill="#1c3a22"/>
+        <rect x="8" y="25" width="3" height="3" fill="#1c3a22"/>
+        <rect x="13" y="25" width="3" height="3" fill="#1c3a22"/>
+        <rect x="9" y="31" width="4" height="9" fill="#1c3a22"/>
+        <rect x="19" y="6" width="16" height="34" fill="#6ab876"/>
+        <rect x="22" y="10" width="4" height="4" fill="#1c3a22"/>
+        <rect x="29" y="10" width="4" height="4" fill="#1c3a22"/>
+        <rect x="22" y="18" width="4" height="4" fill="#1c3a22"/>
+        <rect x="29" y="18" width="4" height="4" fill="#1c3a22"/>
+        <rect x="22" y="26" width="4" height="4" fill="#1c3a22"/>
+        <rect x="29" y="26" width="4" height="4" fill="#1c3a22"/>
+        <rect x="24" y="32" width="5" height="8" fill="#1c3a22"/>
+        <line x1="27" y1="2" x2="27" y2="7" stroke="#6ab876" stroke-width="1.5"/>
+        <circle cx="27" cy="2" r="1.2" fill="#6ab876"/>
+        <rect x="37" y="20" width="3" height="1" fill="none"/>
+        <line x1="2" y1="40" x2="42" y2="40" stroke="#4a8c55" stroke-width="1.2"/>
+      </svg>
+      <div class="nav-wordmark">
+        <span class="nw1">SAFE</span>
+        <span class="nw2">Building Design & Development</span>
+      </div>
+    </a>
+    <div class="nav-links">
+      <a href="#philosophy">About</a>
+      <a href="#services">Services</a>
+      <a href="#engineers">Engineers</a>
+      <a href="#projects">Projects</a>
+      <a href="#contact">Contact</a>
+    </div>
+    <button class="nav-cta-btn" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Develop Land</button>
+    <button class="hamburger" id="hbtn" onclick="toggleDrawer()">
+      <span id="hs1"></span><span id="hs2"></span><span id="hs3"></span>
+    </button>
+  </div>
+</nav>
+
+<!-- MOBILE DRAWER -->
+<div class="mobile-drawer" id="mDrawer">
+  <button class="mobile-close" onclick="toggleDrawer()">✕</button>
+  <a href="#philosophy" onclick="toggleDrawer()">About</a>
+  <a href="#services" onclick="toggleDrawer()">Services</a>
+  <a href="#engineers" onclick="toggleDrawer()">Engineers</a>
+  <a href="#projects" onclick="toggleDrawer()">Projects</a>
+  <a href="#contact" onclick="toggleDrawer()" class="md-cta">Develop Land →</a>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-eyebrow">
+      <div class="hero-eyebrow-line"></div>
+      <span class="hero-eyebrow-text">Est. 2010 · Dhaka, Bangladesh</span>
+    </div>
+    <h1>Structure.<br/><em>Precision.</em><br/>Legacy.</h1>
+    <p class="hero-sub">Bangladesh's most rigorous civil engineering and land development practice. We build structures that outlast generations.</p>
+    <div class="hero-actions">
+      <button class="btn-primary" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})"><span>Develop Your Land</span></button>
+      <button class="btn-secondary" onclick="document.getElementById('engineers').scrollIntoView({behavior:'smooth'})">Meet the Engineers</button>
+    </div>
+    <div class="hero-scroll">
+      <div class="hero-scroll-line"></div>
+      <span class="hero-scroll-text">Scroll</span>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-right-inner">
+      <svg class="hero-building-scene" viewBox="0 0 500 600" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="40" y="180" width="90" height="380" fill="#2e5c36" opacity="0.6"/>
+        <rect x="50" y="195" width="16" height="20" fill="rgba(200,230,204,0.15)" rx="1"/>
+        <rect x="72" y="195" width="16" height="20" fill="rgba(200,230,204,0.15)" rx="1"/>
+        <rect x="94" y="195" width="16" height="20" fill="rgba(200,230,204,0.15)" rx="1"/>
+        <rect x="50" y="225" width="16" height="20" fill="rgba(200,230,204,0.25)" rx="1"/>
+        <rect x="72" y="225" width="16" height="20" fill="rgba(200,230,204,0.1)" rx="1"/>
+        <rect x="94" y="225" width="16" height="20" fill="rgba(200,230,204,0.25)" rx="1"/>
+        <rect x="50" y="255" width="16" height="20" fill="rgba(200,230,204,0.1)" rx="1"/>
+        <rect x="72" y="255" width="16" height="20" fill="rgba(200,230,204,0.3)" rx="1"/>
+        <rect x="94" y="255" width="16" height="20" fill="rgba(200,230,204,0.15)" rx="1"/>
+        <rect x="50" y="285" width="16" height="20" fill="rgba(200,230,204,0.2)" rx="1"/>
+        <rect x="72" y="285" width="16" height="20" fill="rgba(200,230,204,0.1)" rx="1"/>
+        <rect x="94" y="285" width="16" height="20" fill="rgba(200,230,204,0.2)" rx="1"/>
+        <rect x="50" y="315" width="16" height="20" fill="rgba(200,230,204,0.3)" rx="1"/>
+        <rect x="72" y="315" width="16" height="20" fill="rgba(200,230,204,0.2)" rx="1"/>
+        <rect x="94" y="315" width="16" height="20" fill="rgba(200,230,204,0.1)" rx="1"/>
+        <rect x="62" y="490" width="26" height="70" fill="#1c3a22"/>
+        <rect x="170" y="80" width="130" height="480" fill="#3a7a45" opacity="0.7"/>
+        <line x1="235" y1="10" x2="235" y2="82" stroke="#6ab876" stroke-width="2"/>
+        <circle cx="235" cy="10" r="4" fill="#6ab876"/>
+        <rect x="180" y="95" width="22" height="26" fill="rgba(200,230,204,0.2)" rx="1"/>
+        <rect x="210" y="95" width="22" height="26" fill="rgba(200,230,204,0.35)" rx="1"/>
+        <rect x="240" y="95" width="22" height="26" fill="rgba(200,230,204,0.15)" rx="1"/>
+        <rect x="270" y="95" width="22" height="26" fill="rgba(200,230,204,0.25)" rx="1"/>
+        <rect x="180" y="132" width="22" height="26" fill="rgba(200,230,204,0.3)" rx="1"/>
+        <rect x="210" y="132" width="22" height="26" fill="rgba(200,230,204,0.1)" rx="1"/>
+        <rect x="240" y="132" width="22" height="26" fill="rgba(200,230,204,0.35)" rx="1"/>
+        <rect x="270" y="132" width="22" height="26" fill="rgba(200,230,204,0.2)" rx="1"/>
+        <rect x="180" y="169" width="22" height="26" fill="rgba(200,230,204,0.15)" rx="1"/>
+        <rect x="210" y="169" width="22" height="26" fill="rgba(200,230,204,0.25)" rx="1"/>
+        <rect x="240" y="169" width="22" height="26" fill="rgba(200,230,204,0.3)" rx="1"/>
+        <rect x="270" y="169" width="22" height="26" fill="rgba(200,230,204,0.1)" rx="1"/>
+        <rect x="180" y="206" width="22" height="26" fill="rgba(200,230,204,0.2)" rx="1"/>
+        <rect x="210" y="206" width="22" height="26" fill="rgba(200,230,204,0.35)" rx="1"/>
+        <rect x="240" y="206" width="22" height="26" fill="rgba(200,230,204,0.1)" rx="1"/>
+        <rect x="270" y="206" width="22" height="26" fill="rgba(200,230,204,0.3)" rx="1"/>
+        <rect x="180" y="243" width="22" height="26" fill="rgba(200,230,204,0.3)" rx="1"/>
+        <rect x="210" y="243" width="22" height="26" fill="rgba(200,230,204,0.15)" rx="1"/>
+        <rect x="240" y="243" width="22" height="26" fill="rgba(200,230,204,0.25)" rx="1"/>
+        <rect x="270" y="243" width="22" height="26" fill="rgba(200,230,204,0.2)" rx="1"/>
+        <rect x="200" y="490" width="40" height="70" fill="#1c3a22"/>
+        <rect x="350" y="240" width="110" height="320" fill="#4a8c55" opacity="0.5"/>
+        <rect x="362" y="255" width="18" height="22" fill="rgba(200,230,204,0.2)" rx="1"/>
+        <rect x="387" y="255" width="18" height="22" fill="rgba(200,230,204,0.3)" rx="1"/>
+        <rect x="412" y="255" width="18" height="22" fill="rgba(200,230,204,0.15)" rx="1"/>
+        <rect x="362" y="287" width="18" height="22" fill="rgba(200,230,204,0.3)" rx="1"/>
+        <rect x="387" y="287" width="18" height="22" fill="rgba(200,230,204,0.1)" rx="1"/>
+        <rect x="412" y="287" width="18" height="22" fill="rgba(200,230,204,0.25)" rx="1"/>
+        <rect x="362" y="319" width="18" height="22" fill="rgba(200,230,204,0.15)" rx="1"/>
+        <rect x="387" y="319" width="18" height="22" fill="rgba(200,230,204,0.3)" rx="1"/>
+        <rect x="412" y="319" width="18" height="22" fill="rgba(200,230,204,0.2)" rx="1"/>
+        <rect x="362" y="351" width="18" height="22" fill="rgba(200,230,204,0.25)" rx="1"/>
+        <rect x="387" y="351" width="18" height="22" fill="rgba(200,230,204,0.15)" rx="1"/>
+        <rect x="412" y="351" width="18" height="22" fill="rgba(200,230,204,0.35)" rx="1"/>
+        <rect x="373" y="490" width="26" height="70" fill="#1c3a22"/>
+        <line x1="0" y1="560" x2="500" y2="560" stroke="rgba(106,184,118,0.15)" stroke-width="1"/>
+        <rect x="0" y="560" width="500" height="40" fill="#1c3a22" opacity="0.6"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-strip">
+  <div class="stat-block"><div class="stat-num">15<span>+</span></div><div class="stat-label">Years of Practice</div></div>
+  <div class="stat-block"><div class="stat-num">2.8<span>M</span></div><div class="stat-label">Sq. Ft. Delivered</div></div>
+  <div class="stat-block"><div class="stat-num">95<span>+</span></div><div class="stat-label">Projects Completed</div></div>
+  <div class="stat-block"><div class="stat-num">47<span></span></div><div class="stat-label">Expert Engineers</div></div>
+</div>
+
+<!-- PHILOSOPHY -->
+<section class="philosophy" id="philosophy">
+  <div class="philosophy-left">
+    <div class="sec-label">Our Philosophy</div>
+    <h2 class="sec-h2" style="color:#fff">We don't just build buildings.<br/>We engineer<br/>permanence.</h2>
+    <p class="philosophy-quote">"Every column carries not just load — it carries the trust of a family who will live beneath it for generations."</p>
+  </div>
+  <div class="philosophy-right">
+    <div class="phi-cards">
+      <div class="phi-card"><span class="phi-card-num">01</span><div><div class="phi-card-title">Structural Integrity First</div><div class="phi-card-desc">Every design begins with safety. BNBC 2020 compliance is our baseline, not our ceiling.</div></div></div>
+      <div class="phi-card"><span class="phi-card-num">02</span><div><div class="phi-card-title">Seismic Resilience</div><div class="phi-card-desc">Bangladesh sits in a seismic zone. Every structure we design accounts for ground motion and ductile behavior.</div></div></div>
+      <div class="phi-card"><span class="phi-card-num">03</span><div><div class="phi-card-title">Transparent Partnership</div><div class="phi-card-desc">We share references from existing landowners. Our track record speaks before we do.</div></div></div>
+      <div class="phi-card"><span class="phi-card-num">04</span><div><div class="phi-card-title">Lifetime Commitment</div><div class="phi-card-desc">Our relationship with landowners doesn't end at handover. We remain accountable, always.</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section class="services sec" id="services">
+  <div class="sec-label">What We Do</div>
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:1rem">
+    <h2 class="sec-h2">Engineering<br/>Excellence,<br/>End to End.</h2>
+    <p class="sec-p" style="margin-top:0">From soil investigation to final handover — every phase engineered with the same obsessive precision.</p>
+  </div>
+  <div class="services-grid">
+    <div class="svc"><div class="svc-accent"></div><div class="svc-icon"><svg viewBox="0 0 24 24"><path d="M3 21V9L12 3l9 6v12H3zm5-2h4v-5H8v5zm6 0h4v-5h-4v5z"/></svg></div><div class="svc-num">01 — Structural</div><div class="svc-title">Structural Design & Analysis</div><div class="svc-desc">Complete RCC and steel design via ETABS & STAAD-Pro. Column, beam, slab, and foundation sizing per BNBC 2020.</div></div>
+    <div class="svc"><div class="svc-accent"></div><div class="svc-icon"><svg viewBox="0 0 24 24"><path d="M12 2L2 8v2h20V8L12 2zM4 10v9h2v-9H4zm6 0v9h4v-9h-4zm6 0v9h2v-9h-2zM2 20v2h20v-2H2z"/></svg></div><div class="svc-num">02 — Foundation</div><div class="svc-title">Foundation & Geotechnical</div><div class="svc-desc">Soil investigation, bore log analysis, pile and raft foundation design for complex ground conditions.</div></div>
+    <div class="svc"><div class="svc-accent"></div><div class="svc-icon"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20A10 10 0 0012 2zm0 2a8 8 0 010 16V4zm0 0"/></svg></div><div class="svc-num">03 — Seismic</div><div class="svc-title">Earthquake Engineering</div><div class="svc-desc">Seismic hazard assessment, response spectrum analysis, and structural retrofitting for existing buildings.</div></div>
+    <div class="svc"><div class="svc-accent"></div><div class="svc-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg></div><div class="svc-num">04 — Land Dev</div><div class="svc-title">Joint Venture Land Development</div><div class="svc-desc">Full partnership model. We develop your land, you receive your agreed share. No hidden terms.</div></div>
+    <div class="svc"><div class="svc-accent"></div><div class="svc-icon"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg></div><div class="svc-num">05 — Management</div><div class="svc-title">Construction Management</div><div class="svc-desc">Project scheduling, cost control, site supervision, and ISO-standard quality assurance from day one.</div></div>
+    <div class="svc"><div class="svc-accent"></div><div class="svc-icon"><svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg></div><div class="svc-num">06 — BIM</div><div class="svc-title">BIM & Digital Design</div><div class="svc-desc">Revit, AutoCAD, Navisworks-based clash detection and digital twin workflows for complex projects.</div></div>
+  </div>
+</section>
+
+<!-- ENGINEERS -->
+<section class="engineers sec" id="engineers">
+  <div class="eng-intro">
+    <div>
+      <div class="sec-label">The People</div>
+      <h2 class="sec-h2">Our Engineers</h2>
+    </div>
+    <p style="font-size:13px;color:rgba(255,255,255,0.4);max-width:320px;line-height:1.7">Each profile below links to their full biography, specializations, and published technical articles.</p>
+  </div>
+  <div class="eng-grid" id="engGrid"></div>
+</section>
+
+<!-- PROJECTS -->
+<section class="projects sec" id="projects">
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:1rem;margin-bottom:4rem">
+    <div>
+      <div class="sec-label">Portfolio</div>
+      <h2 class="sec-h2" style="color:#fff">Selected Works</h2>
+    </div>
+  </div>
+  <div class="proj-grid" id="projGrid"></div>
+</section>
+
+<!-- CTA / CONTACT -->
+<section class="cta-section" id="contact">
+  <div class="cta-left">
+    <div class="sec-label" style="color:var(--fern)">Start a Project</div>
+    <h2 class="cta-tagline">Let's build<br/>something<br/><em>permanent.</em></h2>
+    <p style="font-size:13px;color:rgba(255,255,255,0.4);line-height:1.9;max-width:340px;margin-top:1rem">Partner with Bangladesh's most trusted civil engineering and development practice. We respond within 24 hours.</p>
+    <div class="cta-contacts">
+      <div class="cta-contact"><div class="cta-contact-dot"></div>+880 1700-000000</div>
+      <div class="cta-contact"><div class="cta-contact-dot"></div>info@sbdd.com.bd</div>
+      <div class="cta-contact"><div class="cta-contact-dot"></div>Dhanmondi, Dhaka–1209</div>
+    </div>
+  </div>
+  <div class="cta-right">
+    <div class="form-row">
+      <div class="form-field"><label>Full Name</label><input id="f1" type="text" placeholder="Eng. Your Name"/></div>
+      <div class="form-field"><label>Phone</label><input id="f2" type="tel" placeholder="+880 17..."/></div>
+    </div>
+    <div class="form-field"><label>Email</label><input id="f3" type="email" placeholder="you@example.com"/></div>
+    <div class="form-field">
+      <label>Enquiry Type</label>
+      <select id="f4"><option>Land Development</option><option>Structural Design</option><option>Foundation Work</option><option>Earthquake Engineering</option><option>Construction Management</option><option>General Enquiry</option></select>
+    </div>
+    <div class="form-field"><label>Message</label><textarea id="f5" placeholder="Tell us about your land, project, or question..."></textarea></div>
+    <button class="form-submit" onclick="submitForm()">Send Message</button>
+    <div class="form-success" id="fSuccess">✓ Message received. We'll be in touch within 24 hours.</div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="ft-logo">
+    <div class="fw1">SAFE</div>
+    <span class="fw2">Building Design & Development</span>
+    <p class="ft-desc">Bangladesh's rigorous civil engineering and land development practice. Building for permanence since 2010.</p>
+  </div>
+  <div class="ft-col">
+    <h4>Practice</h4>
+    <a href="#philosophy">About Us</a>
+    <a href="#services">Services</a>
+    <a href="#engineers">Engineers</a>
+    <a href="#projects">Projects</a>
+  </div>
+  <div class="ft-col">
+    <h4>Services</h4>
+    <a href="#services">Structural Design</a>
+    <a href="#services">Foundation</a>
+    <a href="#services">Seismic Eng.</a>
+    <a href="#services">Land Dev.</a>
+  </div>
+  <div class="ft-col">
+    <h4>Contact</h4>
+    <a href="#">+880 1700-000000</a>
+    <a href="#">info@sbdd.com.bd</a>
+    <a href="#">Dhanmondi, Dhaka</a>
+    <a href="#">Facebook</a>
+    <a href="#">LinkedIn</a>
+  </div>
+</footer>
+<div class="ft-bottom">
+  <p>© 2026 Safe Building Design & Development Ltd.</p>
+  <p>Dhaka, Bangladesh</p>
+</div>
+
+<!-- PROFILE MODAL -->
+<div class="modal-backdrop" id="modalBd" onclick="closeModal(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="document.getElementById('modalBd').classList.remove('open')">✕</button>
+    <div class="modal-top">
+      <div class="modal-av" id="mAv"></div>
+      <div><div class="modal-hd-name" id="mName"></div><div class="modal-hd-role" id="mRole"></div></div>
+    </div>
+    <div class="modal-body">
+      <p class="modal-bio" id="mBio"></p>
+      <div class="modal-stats" id="mStats"></div>
+      <div class="modal-tags-title">Specializations</div>
+      <div class="modal-tags" id="mTags"></div>
+      <div class="modal-articles-title">Published Articles</div>
+      <div id="mArticles"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const engineers=[
+  {name:"Eng. Rahim Uddin",role:"Senior Structural Engineer",color:"#2d7a3e",exp:12,projects:34,posts:8,initials:"RU",bio:"Senior Structural Engineer with 12 years specializing in RCC and steel frame buildings. Consultant for 30+ high-rise projects across Dhaka and Chittagong. Expert in BNBC 2020 compliance and advanced structural analysis.",tags:["RCC Design","Steel Structure","High-Rise","BNBC 2020","ETABS"],articles:["Minimum Column Sizing for 6-Storey Buildings","RCC vs Steel: Cost-Safety Tradeoffs","BNBC 2020 — Key Changes Engineers Must Know"]},
+  {name:"Eng. Fatema Begum",role:"Foundation Specialist",color:"#3a9048",exp:9,projects:21,posts:12,initials:"FB",bio:"Foundation design expert with deep expertise in pile, raft, and mat foundations. Has worked on major bridge and industrial projects across Bangladesh, focusing on challenging soft soil conditions.",tags:["Pile Foundation","Raft Design","Geotechnical","Soft Clay","Soil Analysis"],articles:["When to Choose Raft Over Pile Foundation","Soft Clay Settlements in Old Dhaka","Pile Load Test Interpretation Guide"]},
+  {name:"Eng. Karim Hossain",role:"Earthquake Engineer, PhD",color:"#1e6b2e",exp:15,projects:47,posts:19,initials:"KH",bio:"Seismic analysis expert with a PhD from BUET. Published 15+ research papers on seismic vulnerability of Dhaka's building stock. Lead consultant for the RAJUK seismic microzonation study.",tags:["Seismic Design","Response Spectrum","Vulnerability","Retrofitting","HAZUS"],articles:["Seismic Risk of Pre-1993 Dhaka Buildings","Zone 2 vs 3 Design in BNBC 2020","Retrofitting Non-Ductile RCC Frames"]},
+  {name:"Eng. Nasrin Akter",role:"Construction Manager",color:"#4a8c55",exp:7,projects:18,posts:6,initials:"NA",bio:"Certified PMP and construction management specialist. Experienced in large-scale residential and commercial developments with ISO-compliant quality control and site safety systems.",tags:["PMP","ISO","Quality Control","Scheduling","Safety"],articles:["5 Common Construction Defects in BD","Managing High-Rise Project Timelines","Safety Culture on Bangladeshi Sites"]},
+  {name:"Eng. Shafiq Islam",role:"Materials Science Expert",color:"#3a8044",exp:11,projects:29,posts:14,initials:"SI",bio:"Concrete technology and construction materials researcher. Developed sustainable cement mix designs optimized for Bangladesh's tropical climate and monsoon conditions.",tags:["Concrete Technology","Fly Ash","Mix Design","Durability","Precast"],articles:["Fly Ash in Concrete: Bangladesh Context","High-Strength Concrete for High-Rise","Chloride Attack on Coastal Structures"]},
+  {name:"Eng. Rupa Chowdhury",role:"Urban Infrastructure",color:"#2e7040",exp:8,projects:24,posts:10,initials:"RC",bio:"Urban infrastructure specialist working on smart city, drainage, and road network projects for Bangladesh municipalities including DNCC, DSCC, and Chittagong City Corporation.",tags:["Urban Planning","Drainage","Smart City","Roads","Municipalities"],articles:["Dhaka Waterlogging: Engineering Solutions","Urban Drainage for Climate Resilience","Smart City Infrastructure Lessons"]},
+  {name:"Eng. Touhid Ahmed",role:"MEP Engineer",color:"#357a42",exp:10,projects:38,posts:9,initials:"TA",bio:"Mechanical, Electrical and Plumbing (MEP) systems engineer with extensive experience coordinating building services on large commercial and residential projects across Bangladesh.",tags:["MEP","HVAC","Electrical","Plumbing","Fire Safety"],articles:["MEP Coordination in High-Rise Buildings","Fire Safety Systems Under BNBC","Energy-Efficient HVAC for BD Climate"]},
+  {name:"Eng. Salma Khatun",role:"BIM & Digital Design",color:"#2d6b36",exp:6,projects:15,posts:7,initials:"SK",bio:"Building Information Modeling specialist leading the firm's digital transformation. Expertise in Revit, AutoCAD, and Navisworks clash detection across multi-disciplinary project teams.",tags:["BIM","Revit","AutoCAD","Clash Detection","Digital Twin"],articles:["BIM Adoption in Bangladesh","How BIM Reduces Construction Errors","Revit Best Practices for Structural Eng."]},
+];
+const projects=[
+  {name:"Skyline Residences",loc:"Gulshan, Dhaka",type:"Residential · 18 Floors",status:"Completed",desc:"Luxury residential tower with earthquake-resistant frame, deep pile foundation, and premium amenities."},
+  {name:"Horizon Tower",loc:"Motijheel, Dhaka",type:"Commercial · 22 Floors",status:"Ongoing",desc:"Grade-A office tower with BIM-coordinated MEP, LEED-certified design, and advanced structural systems."},
+  {name:"Green Valley",loc:"Bashundhara, Dhaka",type:"Residential · 10 Floors",status:"Completed",desc:"Mid-rise residential complex on raft foundation, energy-efficient design and community green spaces."},
+  {name:"Coastal Residences",loc:"Chittagong",type:"Residential · 6 Floors",status:"Completed",desc:"Cyclone and corrosion-resistant residential buildings using marine-grade concrete mix design."},
+  {name:"Sylhet Medical Centre",loc:"Sylhet",type:"Institutional · 8 Floors",status:"Upcoming",desc:"State-of-the-art medical facility with vibration-controlled structure and full emergency power systems."},
+  {name:"Purbachal Housing",loc:"Purbachal, Dhaka",type:"Mass Housing · 12 Floors",status:"Ongoing",desc:"Mass housing scheme optimized for cost efficiency, BNBC seismic compliance, and rapid construction."},
+];
+const projColors={Completed:"#1e6b2e",Ongoing:"#2d6b36",Upcoming:"#3a7a45"};
+
+function renderEngineers(){
+  const g=document.getElementById('engGrid');g.innerHTML='';
+  engineers.forEach((e,i)=>{
+    const d=document.createElement('div');d.className='eng';
+    d.innerHTML=`<div class="eng-avatar" style="background:${e.color}">${e.initials}</div><div class="eng-name">${e.name}</div><div class="eng-role">${e.role}</div><div class="eng-exp">${e.exp} yrs · ${e.projects} projects</div><div class="eng-arrow">→</div>`;
+    d.onclick=()=>openModal(i);g.appendChild(d);
+  });
+}
+function renderProjects(){
+  const g=document.getElementById('projGrid');g.innerHTML='';
+  projects.forEach((p,i)=>{
+    const bg=projColors[p.status]||'#2d6b36';
+    const d=document.createElement('div');d.className='proj';
+    d.innerHTML=`<div class="proj-vis" style="background:${bg}"><svg width="180" height="120" viewBox="0 0 200 140" fill="none" stroke="rgba(200,230,204,0.3)" stroke-width="1.2">${i%3===0?'M30 110h50v-60H30zm55 0h60v-80H85zm65 0h40v-45h-40z':i%3===1?'M10 110h80v-90H10zm90 0h70v-60H100zm-40-90V0':'M40 110h60v-70H40zm70 0h50v-50h-50z'}</svg><div class="proj-status">${p.status}</div></div><div class="proj-body"><div class="proj-title">${p.name}</div><div class="proj-meta">${p.loc} · ${p.type}</div><div class="proj-desc">${p.desc}</div></div>`;
+    g.appendChild(d);
+  });
+}
+function openModal(i){
+  const e=engineers[i];
+  document.getElementById('mAv').style.background=e.color;
+  document.getElementById('mAv').textContent=e.initials;
+  document.getElementById('mName').textContent=e.name;
+  document.getElementById('mRole').textContent=e.role;
+  document.getElementById('mBio').textContent=e.bio;
+  document.getElementById('mStats').innerHTML=`<div class="mstat"><div class="mstat-n">${e.exp}</div><div class="mstat-l">Years</div></div><div class="mstat"><div class="mstat-n">${e.projects}</div><div class="mstat-l">Projects</div></div><div class="mstat"><div class="mstat-n">${e.posts}</div><div class="mstat-l">Articles</div></div>`;
+  document.getElementById('mTags').innerHTML=e.tags.map(t=>`<span class="mtag">${t}</span>`).join('');
+  document.getElementById('mArticles').innerHTML=e.articles.map(a=>`<div class="modal-article"><div class="modal-article-dot"></div><span>${a}</span></div>`).join('');
+  document.getElementById('modalBd').classList.add('open');
+}
+function closeModal(e){if(e.target===document.getElementById('modalBd'))document.getElementById('modalBd').classList.remove('open');}
+function submitForm(){
+  if(!document.getElementById('f1').value||!document.getElementById('f2').value){alert('Please enter your name and phone.');return;}
+  ['f1','f2','f3','f5'].forEach(id=>document.getElementById(id).value='');
+  const s=document.getElementById('fSuccess');s.style.display='block';
+  setTimeout(()=>s.style.display='none',5000);
+}
+function toggleDrawer(){
+  const d=document.getElementById('mDrawer'),open=d.classList.toggle('open');
+  document.getElementById('hs1').style.transform=open?'translateY(6.5px) rotate(45deg)':'';
+  document.getElementById('hs2').style.opacity=open?0:1;
+  document.getElementById('hs3').style.transform=open?'translateY(-6.5px) rotate(-45deg)':'';
+}
+
+// Custom cursor
+const cur=document.getElementById('cursor'),ring=document.getElementById('cursorRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx-4+'px';cur.style.top=my-4+'px';});
+setInterval(()=>{rx+=(mx-rx)*0.12;ry+=(my-ry)*0.12;ring.style.left=rx-18+'px';ring.style.top=ry-18+'px';},16);
+document.querySelectorAll('a,button,.eng,.svc,.proj,.phi-card,.stat-block').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cur.style.transform='scale(2.5)';ring.style.transform='scale(1.5)';});
+  el.addEventListener('mouseleave',()=>{cur.style.transform='scale(1)';ring.style.transform='scale(1)';});
+});
+
+renderEngineers();renderProjects();
+</script>
+</body>
+</html>
